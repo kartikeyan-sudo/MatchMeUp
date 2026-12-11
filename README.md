@@ -85,7 +85,7 @@ matchme-up/
 3. **Cloudinary Account**
    - Copy `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET`.
 4. **Backend (`backend/README.md` / `.env.example`)**
-   - Configure `backend/.env`, run `npm install`, and start with `npm run dev` or `npm start`.
+   - Configure `backend/.env` (including `FRONTEND_URL` and `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASS` / `SMTP_FROM` for verification emails), run `npm install`, and start with `npm run dev` or `npm start`.
 5. **Frontend (`frontend/README.md` / `.env.example`)**
    - Configure `frontend/.env`, run `npm install`, and start with `npm run dev`.
 

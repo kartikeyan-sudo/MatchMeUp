@@ -1,24 +1,34 @@
 import React, { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { CheckCircle2, Loader2, LogOut, MailCheck, RefreshCw } from 'lucide-react';
+import { CheckCircle2, Loader2, LogOut, Mail, MailCheck, RefreshCw } from 'lucide-react';
 import { BrandLogo } from '../assets/brandLogo';
 import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../hooks/useToast';
 
 export const VerifyEmailPage = () => {
-  const { authUser, emailVerified, resendVerification, refreshAuthUser, signOut } = useAuth();
+  const {
+    authUser,
+    emailVerified,
+    needsOnboarding,
+    pendingVerificationEmail,
+    resendVerification,
+    refreshAuthUser,
+    signOut
+  } = useAuth();
   const { showToast } = useToast();
   const location = useLocation();
   const navigate = useNavigate();
 
+  const initialEmail = authUser?.email || location.state?.email || pendingVerificationEmail || '';
+  const [manualEmail, setManualEmail] = useState(initialEmail);
   const [checking, setChecking] = useState(false);
   const [resending, setResending] = useState(false);
 
   if (emailVerified) {
-    return <Navigate to="/onboarding" replace />;
+    return <Navigate to={needsOnboarding ? '/onboarding' : '/discover'} replace />;
   }
 
-  const targetEmail = authUser?.email || location.state?.email || '';
+  const targetEmail = (authUser?.email || location.state?.email || pendingVerificationEmail || manualEmail).trim();
 
   const handleCheck = async () => {
     setChecking(true);
@@ -39,13 +49,13 @@ export const VerifyEmailPage = () => {
 
   const handleResend = async () => {
     if (!targetEmail) {
-      showToast('Please sign in first so we know which email to resend to.', 'error');
+      showToast('Please enter your email address first.', 'error');
       return;
     }
     setResending(true);
     try {
       await resendVerification(targetEmail);
-      showToast('Verification email resent!', 'success');
+      showToast('Verification email resent! Please check your inbox.', 'success');
     } catch (err) {
       showToast(err.message || 'Could not resend verification email.', 'error');
     } finally {
@@ -71,6 +81,19 @@ export const VerifyEmailPage = () => {
           Verify your email to activate your MatchMe - Up profile.
         </p>
 
+        {!authUser && !location.state?.email && !pendingVerificationEmail && (
+          <div className="mt-4 relative text-left">
+            <Mail className="w-4 h-4 text-[#A1A1AA] absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="email"
+              value={manualEmail}
+              onChange={(e) => setManualEmail(e.target.value)}
+              placeholder="Enter your signup email"
+              className="w-full pl-10 pr-4 py-3 rounded-2xl bg-[#101014] border border-white/10 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#FF4D79]"
+            />
+          </div>
+        )}
+
         <div className="mt-6 flex flex-col gap-2.5">
           {authUser ? (
             <button
@@ -95,21 +118,19 @@ export const VerifyEmailPage = () => {
             </Link>
           )}
 
-          {targetEmail && (
-            <button
-              type="button"
-              disabled={resending}
-              onClick={handleResend}
-              className="w-full py-3 rounded-2xl bg-white/5 hover:bg-white/10 text-sm font-semibold text-white flex items-center justify-center gap-2 transition-colors"
-            >
-              {resending ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <RefreshCw className="w-4 h-4" />
-              )}
-              Resend Verification Email
-            </button>
-          )}
+          <button
+            type="button"
+            disabled={resending || !targetEmail}
+            onClick={handleResend}
+            className="w-full py-3 rounded-2xl bg-white/5 hover:bg-white/10 text-sm font-semibold text-white flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
+          >
+            {resending ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <RefreshCw className="w-4 h-4" />
+            )}
+            Resend Verification Email
+          </button>
 
           {authUser && (
             <button

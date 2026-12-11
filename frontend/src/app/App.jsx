@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AuthProvider } from '../contexts/AuthContext';
 import { ToastProvider } from '../contexts/ToastContext';
 import { ProtectedRoute } from '../components/ProtectedRoute';
@@ -15,6 +15,16 @@ import { MatchesPage } from '../pages/MatchesPage';
 import { ChatPage } from '../pages/ChatPage';
 import { ProfilePage } from '../pages/ProfilePage';
 import { AdminModerationPage } from '../pages/AdminModerationPage';
+
+const RootRedirect = () => {
+  const location = useLocation();
+  const combined = `${location.search}${location.hash}`;
+  const hasAuthParams = /(?:^|[?&#])(token_hash|code|access_token|error)=/.test(combined);
+  if (hasAuthParams) {
+    return <Navigate to={`/auth/callback${location.search}${location.hash}`} replace />;
+  }
+  return <Navigate to="/discover" replace />;
+};
 
 export const App = () => {
   return (
@@ -85,6 +95,7 @@ export const App = () => {
             />
 
             {/* Fallback */}
+            <Route path="/" element={<RootRedirect />} />
             <Route path="*" element={<Navigate to="/discover" replace />} />
           </Routes>
         </BrowserRouter>

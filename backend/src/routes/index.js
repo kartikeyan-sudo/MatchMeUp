@@ -1,4 +1,5 @@
 const express = require('express');
+const authRoutes = require('./auth.routes');
 const usersRoutes = require('./users.routes');
 const profilesRoutes = require('./profiles.routes');
 const imagesRoutes = require('./images.routes');
@@ -21,6 +22,7 @@ router.get('/health', (_req, res) => {
   });
 });
 
+router.use('/auth', authRoutes);
 router.use('/users', usersRoutes);
 router.use('/profiles', profilesRoutes);
 router.use('/images', imagesRoutes);
