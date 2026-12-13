@@ -7,7 +7,7 @@ import { useToast } from '../hooks/useToast';
 import { COPY } from '../utils/constants';
 
 export const SignupPage = () => {
-  const { signUp, session, emailVerified } = useAuth();
+  const { signUp, session, emailVerified, setPendingVerificationEmail } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
 
@@ -39,15 +39,26 @@ export const SignupPage = () => {
 
     setSubmitting(true);
     try {
-      const data = await signUp(email.trim(), password);
-      if (data?.user && (data.user.email_confirmed_at || data.user.confirmed_at)) {
+      const cleanEmail = email.trim().toLowerCase();
+      const data = await signUp(cleanEmail, password);
+      if (
+        data?.user &&
+        (data.user.emailVerified || data.user.email_confirmed_at || data.user.confirmed_at)
+      ) {
         showToast('Account created! Let’s build your profile.', 'success');
         navigate('/onboarding');
       } else {
         showToast('Verification link sent to your email!', 'success');
-        navigate('/verify-email', { state: { email: email.trim() } });
+        navigate('/verify-email', { state: { email: cleanEmail } });
       }
     } catch (err) {
+      if (err.code === 'EMAIL_PENDING_VERIFICATION') {
+        const cleanEmail = email.trim().toLowerCase();
+        setPendingVerificationEmail(cleanEmail);
+        showToast(err.message || 'Account pending verification.', 'info');
+        navigate('/verify-email', { state: { email: cleanEmail } });
+        return;
+      }
       showToast(err.message || 'Sign up failed.', 'error');
     } finally {
       setSubmitting(false);

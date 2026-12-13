@@ -30,6 +30,8 @@ REST API server handling authentication verification (Supabase JWT), Cloudinary 
 | Method | Endpoint | Description | Auth |
 | --- | --- | --- | --- |
 | GET | `/api/health` | Health & IST date check | Public |
+| POST | `/api/auth/signup` | Create user & send SMTP verification link | Public |
+| POST | `/api/auth/resend-verification` | Resend SMTP verification link for unverified users | Public |
 | POST | `/api/users` | Create/update base user details (18+ enforced) | Verified JWT |
 | GET | `/api/users/me` | Get current user, profile, & daily likes | Verified JWT |
 | PUT | `/api/users/me` | Update user & profile fields | Verified JWT |

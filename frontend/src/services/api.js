@@ -1,6 +1,11 @@
 import apiClient from './apiClient';
 
 export const api = {
+  // Auth (SMTP-backed signup & email verification)
+  authSignup: (payload) => apiClient.post('/auth/signup', payload).then((r) => r.data.data),
+  resendVerification: (payload) =>
+    apiClient.post('/auth/resend-verification', payload).then((r) => r.data.data),
+
   // Users
   createUser: (payload) => apiClient.post('/users', payload).then((r) => r.data.data),
   getMe: () => apiClient.get('/users/me').then((r) => r.data.data),

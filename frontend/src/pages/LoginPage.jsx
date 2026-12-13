@@ -7,7 +7,14 @@ import { useToast } from '../hooks/useToast';
 import { COPY } from '../utils/constants';
 
 export const LoginPage = () => {
-  const { signIn, session, emailVerified, needsOnboarding, isSupabaseConfigured } = useAuth();
+  const {
+    signIn,
+    session,
+    emailVerified,
+    needsOnboarding,
+    isSupabaseConfigured,
+    setPendingVerificationEmail
+  } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
 
@@ -26,15 +33,25 @@ export const LoginPage = () => {
     e.preventDefault();
     setSubmitting(true);
     try {
-      const data = await signIn(email.trim(), password);
+      const cleanEmail = email.trim().toLowerCase();
+      const data = await signIn(cleanEmail, password);
       const isVerified = Boolean(data?.user?.email_confirmed_at || data?.user?.confirmed_at);
       if (!isVerified) {
-        navigate('/verify-email');
+        setPendingVerificationEmail(cleanEmail);
+        navigate('/verify-email', { state: { email: cleanEmail } });
         return;
       }
       showToast('Welcome back!', 'success');
       navigate('/discover');
     } catch (err) {
+      const msg = (err.message || '').toLowerCase();
+      if (msg.includes('email not confirmed')) {
+        const cleanEmail = email.trim().toLowerCase();
+        setPendingVerificationEmail(cleanEmail);
+        showToast('Please verify your email first. You can resend the link below.', 'info');
+        navigate('/verify-email', { state: { email: cleanEmail } });
+        return;
+      }
       showToast(err.message || 'Invalid login credentials.', 'error');
     } finally {
       setSubmitting(false);
